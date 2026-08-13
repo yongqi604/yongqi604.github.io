@@ -105,7 +105,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-
 .meter-row-t input:nth-child(3){flex:1}.meter-row-t input:nth-child(4){flex:.55}.meter-row-t input:nth-child(5){flex:.42}.meter-row-t input:nth-child(6){flex:1}
 .prev-read{flex:1;font-size:13px;color:var(--primary);text-align:center;padding:6px 2px;border:1px solid var(--border);border-radius:6px;background:#f0f7ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .bill-total-row-t{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:8px 4px 4px;border-top:1.5px dashed var(--primary);margin-top:6px;font-size:14px;color:var(--text-primary);font-weight:600}
-.fab{position:fixed;right:14px;bottom:76px;width:50px;height:50px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:25px;box-shadow:0 3px 10px rgba(25,118,210,.32);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:40;transition:.15s;outline:none}
+.fab{position:fixed;right:14px;bottom:calc(72px + env(safe-area-inset-bottom));width:50px;height:50px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:25px;box-shadow:0 3px 10px rgba(25,118,210,.32);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:40;transition:.15s;outline:none}
 .fab:active{transform:scale(.9)}
 .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);background:rgba(40,40,40,.92);color:#fff;padding:9px 18px;border-radius:8px;font-size:13.5px;z-index:999;transition:transform .3s;white-space:nowrap;pointer-events:none}
 .toast.show{transform:translateX(-50%) translateY(0)}
@@ -214,14 +214,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-
 
 <!-- PAGE: Billing -->
 <div class="page" id="pageBilling">
-  <div class="selector"><select id="billRoomSelect" onchange="onBillSelectChange()"><option value="">选择房号</option></select><select id="billYearSelect" onchange="onBillSelectChange()"></select><span style="font-size:12.5px;color:var(--text2)">年</span><div style="flex:1"></div><button class="btn btn-primary btn-sm" id="exportBillBtn" onclick="exportBilling()" style="display:none;margin-right:6px">📄 导出</button><button class="btn btn-primary btn-sm" id="printBillBtn" onclick="printBilling()" style="display:none">🖨 打印</button></div>
+  <div class="selector"><select id="billRoomSelect" onchange="onBillSelectChange()"><option value="">选择房号</option></select><select id="billYearSelect" onchange="onBillSelectChange()"></select><span style="font-size:12.5px;color:var(--text2)">年</span><button class="btn btn-primary btn-sm" id="billSortBtn" onclick="toggleBillSort()">日期排序 <span style="font-size:14px;font-weight:700">▲</span></button><div style="flex:1"></div><button class="btn btn-primary btn-sm" id="exportBillBtn" onclick="exportBilling()" style="display:none;margin-right:6px">📄 导出</button><button class="btn btn-primary btn-sm" id="printBillBtn" onclick="printBilling()" style="display:none">🖨 打印</button><button class="btn btn-primary btn-sm" onclick="qaBill()">+ 记录结算</button></div>
   <div id="billingContent"></div>
   <div id="printArea"></div>
 </div>
 
 <!-- PAGE: Maintenance -->
 <div class="page" id="pageMaint">
-  <div class="selector"><select id="maintRoomFilter" onchange="renderMaint()"><option value="">全部房间</option></select><select id="maintYearSelect" onchange="renderMaint()"></select><span style="font-size:12.5px;color:var(--text2)">年</span><div style="flex:1"></div><button class="btn btn-primary btn-sm" id="printMaintBtn" onclick="printMaint()" style="display:none">📙 打印</button><button class="btn btn-primary btn-sm" id="exportMaintBtn" onclick="exportMaint()" style="display:none">📋 导出</button><button class="btn btn-primary btn-sm" onclick="showAddMaintModal()">+ 记录维修</button></div>
+  <div class="selector"><select id="maintRoomFilter" onchange="renderMaint()"><option value="">全部房间</option></select><select id="maintYearSelect" onchange="renderMaint()"></select><span style="font-size:12.5px;color:var(--text2)">年</span><button class="btn btn-primary btn-sm" id="maintSortBtn" onclick="toggleMaintSort()">日期排序 <span style="font-size:14px;font-weight:700">▲</span></button><div style="flex:1"></div><button class="btn btn-primary btn-sm" id="printMaintBtn" onclick="printMaint()" style="display:none">🖨 打印</button><button class="btn btn-primary btn-sm" id="exportMaintBtn" onclick="exportMaint()" style="display:none">📄 导出</button><button class="btn btn-primary btn-sm" onclick="showAddMaintModal()">+ 记录维修</button></div>
   <div class="card"><div class="card-title" id="maintSummaryTitle">年度汇总</div><div id="maintSummary"></div></div>
   <div id="maintList"></div>
 </div>
@@ -235,14 +235,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-
     <div class="form-row"><div class="form-group"><label>燃气单价 (元/m³)</label><input id="pubGasPrice" type="number" step="0.01"></div><div class="form-group"></div></div>
     <div class="btn-group"><button class="btn btn-primary btn-sm" onclick="savePublicPrices()">保存设置</button></div>
   </div>
-  <div class="selector"><select id="payYearSelect" onchange="renderPay()"></select><span style="font-size:12.5px;color:var(--text2)">年</span><select id="payRoomFilter" onchange="renderPay()"><option value="">全部房间</option></select><select id="payTypeFilter" onchange="renderPay()"><option value="">全部类型</option><option value="电">电费</option><option value="水">水费</option><option value="燃气">燃气费</option><option value="其他">其他</option></select><div style="flex:1"></div><button class="btn btn-primary btn-sm" id="printPayBtn" onclick="printPay()" style="display:none">📙 打印</button><button class="btn btn-primary btn-sm" id="exportPayBtn" onclick="exportPay()" style="display:none">📋 导出</button><button class="btn btn-primary btn-sm" onclick="showAddPayModal()">+ 记录代缴</button></div>
+  <div class="selector"><select id="payYearSelect" onchange="renderPay()"></select><span style="font-size:12.5px;color:var(--text2)">年</span><select id="payRoomFilter" onchange="renderPay()"><option value="">全部房间</option></select><select id="payTypeFilter" onchange="renderPay()"><option value="">全部类型</option><option value="电">电费</option><option value="水">水费</option><option value="燃气">燃气费</option><option value="其他">其他</option></select><button class="btn btn-primary btn-sm" id="paySortBtn" onclick="togglePaySort()">日期排序 <span style="font-size:14px;font-weight:700">▲</span></button><div style="flex:1"></div><button class="btn btn-primary btn-sm" id="printPayBtn" onclick="printPay()" style="display:none">🖨 打印</button><button class="btn btn-primary btn-sm" id="exportPayBtn" onclick="exportPay()" style="display:none">📄 导出</button><button class="btn btn-primary btn-sm" onclick="showAddPayModal()">+ 记录代缴</button></div>
   <div class="card"><div class="card-title" id="paySummaryTitle">年度代缴汇总</div><div id="paySummary"></div></div>
   <div id="payList"></div>
 </div>
 
 <!-- PAGE: Expenses -->
 <div class="page" id="pageExpenses">
-  <div class="selector"><select id="expYearSelect" onchange="renderExpenses()"></select><span style="font-size:12.5px;color:var(--text2)">年</span></div>
+  <div class="selector"><select id="expYearSelect" onchange="renderExpenses()"></select><span style="font-size:12.5px;color:var(--text2)">年</span><div style="flex:1"></div><span style="font-size:12.5px;color:var(--text2);margin-right:4px">统计是否需包含：</span><button class="btn btn-outline btn-sm" id="expIncElec" onclick="toggleExpInc('elec')">电费</button><button class="btn btn-outline btn-sm" id="expIncWater" onclick="toggleExpInc('water')">水费</button><button class="btn btn-outline btn-sm" id="expIncGas" onclick="toggleExpInc('gas')">燃气</button></div>
   <div class="card"><div class="card-title">费用统计</div><div id="expenseStats"></div></div>
   <div class="card">
     <div class="card-title">💾 数据备份与恢复</div>
@@ -938,9 +938,17 @@ function deleteBill(id){
   try{$('deleteMsg').textContent='\u786E\u5B9A\u5220\u9664\u8BE5\u6761\u7ED3\u7B97\u8BB0\u5F55\uFF1F';window._deleteCallback=function(){var arr=[];for(var i=0;i<DB.bills.length;i++){if(DB.bills[i].id!==id)arr.push(DB.bills[i])}DB.bills=arr;DB.save();closeModal('modalDelete');toast('\u5DF2\u5220\u9664');renderBilling();renderAll()};openModal('modalDelete')}catch(e){}
 }
 
+// ========== 明细排序状态（默认升序） ==========
+var billSortDir='asc',maintSortDir='asc',paySortDir='asc';
+var expIncE=false,expIncW=false,expIncG=false;
+function toggleBillSort(){billSortDir=billSortDir==='asc'?'desc':'asc';renderBilling();}
+function toggleMaintSort(){maintSortDir=maintSortDir==='asc'?'desc':'asc';renderMaint();}
+function togglePaySort(){paySortDir=paySortDir==='asc'?'desc':'asc';renderPay();}
+
 function renderBilling(){
   try{
     initBillSelects();
+    var sb=$('billSortBtn');if(sb)sb.innerHTML='日期排序 '+(billSortDir==='asc'?'<span style="font-size:14px;font-weight:700">▲</span>':'<span style="font-size:14px;font-weight:700">▼</span>');
     var roomId=$('billRoomSelect').value;
     var yearSel=$('billYearSelect').value;
     var year=parseInt(yearSel)||0;
@@ -952,7 +960,7 @@ function renderBilling(){
       if(year&&new Date(b.date).getFullYear()!==year)continue;
       allBills.push(b);
     }
-    allBills.sort(function(a,b){return new Date(a.date)-new Date(b.date)});
+    allBills.sort(function(a,b){return billSortDir==='desc'?(new Date(b.date)-new Date(a.date)):(new Date(a.date)-new Date(b.date))});
     if(allBills.length===0){
       html='<div class="empty-state"><div class="icon">\uD83D\uDCBB</div><p>'+(year?year+'\u5E74':'')+'\u6682\u65E0\u7ED3\u7B97\u8BB0\u5F55</p>'+(roomId?'<button class="btn btn-primary btn-sm" onclick="showAddBillModal(\''+roomId+'\')">\u7ACB\u5373\u6284\u8868</button>':'')+'</div>';
     }else{
@@ -1417,6 +1425,7 @@ function deleteMaint(id){
 
 function renderMaint(){
   try{
+    var sb=$('maintSortBtn');if(sb)sb.innerHTML='日期排序 '+(maintSortDir==='asc'?'<span style="font-size:14px;font-weight:700">▲</span>':'<span style="font-size:14px;font-weight:700">▼</span>');
     var s=$('maintYearSelect'),y=getYear(),h='';
     var cur=s?s.value:'';
     for(var i=y-2;i<=y+1;i++)h+='<option value="'+i+'"'+(i===y?' selected':'')+'>'+i+'</option>';
@@ -1428,7 +1437,7 @@ function renderMaint(){
     var year=parseInt(s.value)||getYear();
     var records=[];
     for(var i=0;i<DB.maint.length;i++){if(new Date(DB.maint[i].date).getFullYear()===year){if(fltRoom&&DB.maint[i].roomId!==fltRoom)continue;records.push(DB.maint[i])}}
-    records.sort(function(a,b){return new Date(a.date)-new Date(b.date)});
+    records.sort(function(a,b){return maintSortDir==='desc'?(new Date(b.date)-new Date(a.date)):(new Date(a.date)-new Date(b.date))});
     var total=0;
     for(var i=0;i<records.length;i++)total+=records[i].cost;
     $('maintSummary').innerHTML=row('\u672C\u5E74\u7EF4\u4FEE\u6B21\u6570',records.length+' \u6B21')+row('\u672C\u5E74\u652F\u51FA\u603B\u8BA1','\u00A5'+fmt(total),'red')+row('\u5E73\u5747\u6BCF\u6B21',records.length?'\u00A5'+fmt(total/records.length):'\u00A50');
@@ -1912,6 +1921,7 @@ function deletePay(id){
 
 function renderPay(){
   try{
+    var sb=$('paySortBtn');if(sb)sb.innerHTML='日期排序 '+(paySortDir==='asc'?'<span style="font-size:14px;font-weight:700">▲</span>':'<span style="font-size:14px;font-weight:700">▼</span>');
     // 填充公共/总表单价设置输入框
     try{
       if($('pubElecPrice'))$('pubElecPrice').value=DB.publicPrices.elec!=null?DB.publicPrices.elec:'';
@@ -1938,19 +1948,19 @@ function renderPay(){
       var p=DB.payments[i];
       if(new Date(p.date).getFullYear()===year&&(!filterRoomId||p.roomId===filterRoomId)&&(!filterType||p.type===filterType))records.push(p)
     }
-    records.sort(function(a,b){return new Date(a.date)-new Date(b.date)});
+    records.sort(function(a,b){return paySortDir==='desc'?(new Date(b.date)-new Date(a.date)):(new Date(a.date)-new Date(b.date))});
     var total=0,byType={'\u7535':0,'\u6C34':0,'\u71C3\u6C14':0,'\u5176\u4ED6':0},byUsage={'\u7535':0,'\u6C34':0,'\u71C3\u6C14':0};
     for(var i=0;i<records.length;i++){total+=records[i].cost;byType[records[i].type]=(byType[records[i].type]||0)+records[i].cost;if(records[i].usage)byUsage[records[i].type]=(byUsage[records[i].type]||0)+records[i].usage}
-    function uRow(icon,label,typeKey){
-      var amt='\u91D1\u989D \u00A5'+fmt(byType[typeKey]),use=byUsage[typeKey]?fmt(byUsage[typeKey]):'';
-      if(use)return row(icon+" "+label,"\u7528\u91CF "+use+" / "+amt,"red");
+    function uRow(icon,label,typeKey,unit){
+      var amt='\u00A5'+fmt(byType[typeKey]),use=byUsage[typeKey]?fmt(byUsage[typeKey]):'';
+      if(use)amt+=' <span style="font-size:12px;color:var(--text2)">('+use+unit+')</span>';
       return row(icon+" "+label,amt,"red");
     }
     $('paySummary').innerHTML=
       row('\u672C\u5E74\u4EE3\u7F34\u603B\u652F\u51FA','\u00A5'+fmt(total),'red')+
-      uRow('\u26A1','\u7535\u8D39','\u7535')+
-      uRow('\uD83D\uDCA7','\u6C34\u8D39','\u6C34')+
-      uRow('\uD83D\uDD25','\u71C3\u6C14\u8D39','\u71C3\u6C14')+
+      uRow('\u26A1','\u7535\u8D39','\u7535','\u5EA6')+
+      uRow('\uD83D\uDCA7','\u6C34\u8D39','\u6C34','\u5428')+
+      uRow('\uD83D\uDD25','\u71C3\u6C14\u8D39','\u71C3\u6C14','m\xB3')+
       (byType['\u5176\u4ED6']?row('\uD83D\uDCE6 \u5176\u4ED6','\u00A5'+fmt(byType['\u5176\u4ED6']),'red'):'')+
       row('\u4EE3\u7F34\u7B14\u6570',records.length+' \u7B14');
     $('paySummaryTitle').textContent=year+'\u5E74 \u4EE3\u7F34\u6C47\u603B'+(filterRoomId?'('+findRoomById(filterRoomId).number+')':'')+(filterType?' · '+filterType:'');
@@ -1976,6 +1986,19 @@ function renderPay(){
 }
 
 // ========== EXPENSES ==========
+function toggleExpInc(which){
+  try{
+    if(which==='elec')expIncE=!expIncE;
+    if(which==='water')expIncW=!expIncW;
+    if(which==='gas')expIncG=!expIncG;
+    var be=$('expIncElec'),bw=$('expIncWater'),bg=$('expIncGas');
+    if(be){be.className='btn '+(expIncE?'btn-primary':'btn-outline')+' btn-sm';be.textContent=expIncE?'⚡ 电费':'电费'}
+    if(bw){bw.className='btn '+(expIncW?'btn-primary':'btn-outline')+' btn-sm';bw.textContent=expIncW?'💧 水费':'水费'}
+    if(bg){bg.className='btn '+(expIncG?'btn-primary':'btn-outline')+' btn-sm';bg.textContent=expIncG?'🔥 燃气':'燃气'}
+    renderExpenses();
+  }catch(e){}
+}
+
 function renderExpenses(){
   try{
     var s=$('expYearSelect'),y=getYear(),h='';
@@ -1998,19 +2021,19 @@ function renderExpenses(){
       if(new Date(DB.payments[i].date).getFullYear()===year)fp.push(DB.payments[i]);
     }
 
-    var tR=0,tE=0,tW=0,tG=0,tO=0,tD=0;
-    for(var i=0;i<fb.length;i++){var b=fb[i];tR+=(b.rent||0);tE+=(b.elecCost||0);tW+=(b.waterCost||0);tG+=(b.gasCost||0);tO+=(b.otherCost||0);tD+=(b.depositChange||0)}
+    var tR=0,tE=0,tW=0,tG=0,tO=0,tD=0,tEU=0,tWU=0,tGU=0;
+    for(var i=0;i<fb.length;i++){var b=fb[i];tR+=(b.rent||0);tE+=(b.elecCost||0);tW+=(b.waterCost||0);tG+=(b.gasCost||0);tO+=(b.otherCost||0);tD+=(b.depositChange||0);tEU+=(b.elecUsage||0);tWU+=(b.waterUsage||0);tGU+=(b.gasUsage||0)}
     var tM=0;
     for(var i=0;i<fm.length;i++)tM+=fm[i].cost;
     var tP=0;
     for(var i=0;i<fp.length;i++)tP+=fp[i].cost;
-    var net=tR+tE+tW+tG+tO+tD-tM-tP;
+    var net=tR+(expIncE?tE:0)+(expIncW?tW:0)+(expIncG?tG:0)+tO-tM-tP;
     $('expenseStats').innerHTML=
       '<div style="font-size:13px;color:var(--text2);margin-bottom:6px">\u7EDF\u8BA1\u8303\u56FF:\u5168\u90E8\u623F\u95F4 \u00B7 '+year+'\u5E74</div>'+
       row('\u623F\u79DF\u6536\u5165','\u00A5'+fmt(tR),'green')+
-      row('\u7535\u8D39\u6536\u5165\uFF08\u5411\u79DF\u6237\u6536\uFF09','\u00A5'+fmt(tE),'green')+
-      row('\u6C34\u8D39\u6536\u5165\uFF08\u5411\u79DF\u6237\u6536\uFF09','\u00A5'+fmt(tW),'green')+
-      row('\u71C3\u6C14\u6536\u5165\uFF08\u5411\u79DF\u6237\u6536\uFF09','\u00A5'+fmt(tG),'green')+
+      row('\u7535\u8D39\u6536\u5165\uFF08\u5411\u79DF\u6237\u6536\uFF09','\u00A5'+fmt(tE)+(tEU>0?' <span style="font-size:12px;color:var(--text2)">('+fmt(tEU)+'\u5EA6)</span>':''),'green')+
+      row('\u6C34\u8D39\u6536\u5165\uFF08\u5411\u79DF\u6237\u6536\uFF09','\u00A5'+fmt(tW)+(tWU>0?' <span style="font-size:12px;color:var(--text2)">('+fmt(tWU)+'\u5428)</span>':''),'green')+
+      row('\u71C3\u6C14\u6536\u5165\uFF08\u5411\u79DF\u6237\u6536\uFF09','\u00A5'+fmt(tG)+(tGU>0?' <span style="font-size:12px;color:var(--text2)">('+fmt(tGU)+'m\xB3)</span>':''),'green')+
       row('\u5176\u4ED6\u6536\u5165','\u00A5'+fmt(tO),'green')+
       row('\u4FDD\u8BC1\u91D1\u53D8\u52A8','\u00A5'+fmt(tD))+
       row('\u7EF4\u4FEE\u652F\u51FA','\u00A5'+fmt(tM),'red')+
@@ -2025,6 +2048,7 @@ function renderExpenses(){
         {key:'water',h:'\u6C34\u8D39',get:function(r){return r.W},tot:function(){return tW},cls:'success'},
         {key:'gas',h:'\u71C3\u6C14',get:function(r){return r.G},tot:function(){return tG},cls:'success'},
         {key:'other',h:'\u5176\u4ED6',get:function(r){return r.O},tot:function(){return tO},cls:'success'},
+        {key:'deposit',h:'\u4FDD\u8BC1\u91D1',get:function(r){return r.D},tot:function(){return tD},cls:'text2'},
         {key:'maint',h:'\u7EF4\u4FEE',get:function(r){return r.M},tot:function(){return tM},cls:'danger'},
         {key:'pay',h:'\u4EE3\u7F34',get:function(r){return r.P},tot:function(){return tP},cls:'danger'}
       ];
@@ -2043,10 +2067,10 @@ function renderExpenses(){
         for(var bi=0;bi<rb.length;bi++){var b=rb[bi];rR+=(b.rent||0);rE+=(b.elecCost||0);rW+=(b.waterCost||0);rG+=(b.gasCost||0);rO+=(b.otherCost||0);rD+=(b.depositChange||0)}
         var rM=0;for(var mi=0;mi<rm2.length;mi++)rM+=rm2[mi].cost;
         var rP=0;for(var pi=0;pi<rp.length;pi++)rP+=rp[pi].cost;
-        var rNet=rR+rE+rW+rG+rO+rD-rM-rP;
+        var rNet=rR+(expIncE?rE:0)+(expIncW?rW:0)+(expIncG?rG:0)+rO-rM-rP;
         grandNet+=rNet;
         var nc=rNet>=0?'color:var(--success)':'color:var(--danger)';
-        var rec={R:rR,E:rE,W:rW,G:rG,O:rO,M:rM,P:rP};
+        var rec={R:rR,E:rE,W:rW,G:rG,O:rO,D:rD,M:rM,P:rP};
         bt+='<tr><td><strong>'+escHtml(room.number)+'</strong></td><td>'+(room.tenant?escHtml(room.tenant):'<span style="color:var(--text3)">\u7A7A</span>')+'</td>';
         for(var ci=0;ci<expCols.length;ci++)bt+='<td style="color:var(--'+expCols[ci].cls+')">\u00A5'+fmt(expCols[ci].get(rec))+'</td>';
         bt+='<td style="'+nc+';font-weight:600">\u00A5'+fmt(rNet)+'</td></tr>';
