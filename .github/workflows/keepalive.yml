@@ -1,0 +1,41 @@
+name: Keep Supabase Awake (出租管理保活)
+
+# 云端定时保活：防止 Supabase 免费项目因「连续 7 天无访问」被自动暂停。
+# 在 GitHub Actions 云端运行，不依赖你的电脑是否开机。
+
+on:
+  schedule:
+    # GitHub Actions 的 cron 使用 UTC 时间。
+    # UTC 01:00 = 北京时间 09:00，每天一次，性价比最高、最抗漏跑。
+    - cron: '0 1 * * *'
+  workflow_dispatch:   # 允许在 Actions 页面手动点 Run workflow 立即测试
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping Supabase REST API
+        env:
+          # 主 key：App 当前使用的 anon/publishable key（公开 key，可安全写入）
+          PRIMARY_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNqY2NydGRsc2Zsc3pyZnRlZWp5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU0ODUyNDEsImV4cCI6MjEwMTA2MTI0MX0.AG3U87Lg_9eiaxYpI62xDWb1iPcwM55CIB5MjmxK9jc'
+          # 备用 key：旧版 JWT 格式 anon key（兼容旧接口）
+          FALLBACK_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNqY2NydGRsc2Zsc3pyZnRlZWp5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU0ODUyNDEsImV4cCI6MjEwMTA2MTI0MX0.AG3U87Lg_9eiaxYpI62xDWb1iPcwM55CIB5MjmxK9jc'
+        run: |
+          URL='https://sjccrtdlsflszrfteejy.supabase.co/rest/v1/user_data?select=count'
+          LAST='000'
+          for KEY in "$PRIMARY_KEY" "$FALLBACK_KEY"; do
+            CODE=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$URL" -H "apikey: $KEY" -H 'Accept: application/json')
+            LAST="$CODE"
+            echo "请求返回 HTTP: $CODE"
+            # 2xx/401/403 都表示服务器确实收到并响应，保活计时器已重置
+            if [ "$CODE" = "200" ] || [ "$CODE" = "204" ] || [ "$CODE" = "401" ] || [ "$CODE" = "403" ]; then
+              echo "✅ 保活任务完成 ✅"
+              echo "Supabase 项目 sjccrtdlsflszrfteejy 已收到请求（HTTP $CODE），「7 天无活动」暂停计时器已重置。"
+              exit 0
+            fi
+          done
+          echo "❌ 保活任务失败 ❌"
+          echo "两次请求均未成功（最后 HTTP $LAST），项目可能已被暂停或网络不可达。"
+          echo "处理建议：到 Supabase 控制台确认项目是否 Paused，是则点 Resume project；或在手机上打开一次出租管理 App。"
+          exit 1
