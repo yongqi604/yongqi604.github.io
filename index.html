@@ -821,9 +821,10 @@ function editBill(id){
     $('bElecPrice').value=b.elecPrice!=null?b.elecPrice:(ro?ro.elecPrice||1:1);
     $('bWaterPrice').value=b.waterPrice!=null?b.waterPrice:(ro?ro.waterPrice||5:5);
     $('bGasPrice').value=b.gasPrice!=null?b.gasPrice:(ro?ro.gasPrice||0:0);
-    // 合计：优先用记录中的手动合计
-    window._manualTotal=false;
-    if(b.totalAmount!=null&&b.totalAmount!==''){$('billTotalAmount').value=b.totalAmount;window._manualTotal=true;}
+    // 合计：仅当记录确实标记为「手动改过合计」时才锁定；否则随金额字段自动重算
+    // （旧记录没有 totalIsManual 字段，按自动合计处理，编辑时合计会跟着变）
+    window._manualTotal=(b.totalIsManual===true);
+    if(window._manualTotal&&b.totalAmount!=null&&b.totalAmount!==''){$('billTotalAmount').value=b.totalAmount;}
     else{onBillCostChange();}
     showPrevReads(b.roomId||'','b');
     openModal('modalBilling');
@@ -852,6 +853,8 @@ function round2(v){var n=Number(v)||0;return Math.round(n*100)/100}
 
 function onBillReadChange(type){
   try{
+    // 用户重新输入读数=需要重新计算，解除此前"手工合计"的锁定，让合计跟着重算
+    window._manualTotal=false;
     var rid=$('billRoomSelectModal').value;if(!rid)return;
     var ro=findRoomById(rid);
     var prev=getPrevBill(rid,$('billId').value,$('billDate').value);
@@ -877,6 +880,8 @@ function onBillReadChange(type){
 // 用量或单价变化：重算金额
 function onBillFieldChange(type){
   try{
+    // 用户重新输入用量/单价=需要重新计算，解除合计锁定
+    window._manualTotal=false;
     var usageMap={elec:'bElecUsage',water:'bWaterUsage',gas:'bGasUsage'};
     var priceMap={elec:'bElecPrice',water:'bWaterPrice',gas:'bGasPrice'};
     var costMap={elec:'bElecCost',water:'bWaterCost',gas:'bGasCost'};
@@ -893,7 +898,8 @@ function markManualTotal(){try{window._manualTotal=true}catch(e){}}
 // 金额/其他/房租/保证金变化：重算总合计（除非用户手动改过合计）
 function onBillCostChange(){
   try{
-    if(window._manualTotal===true)return;
+    // 用户改动任一金额字段=需要重新计算，解除旧的合计锁定
+    window._manualTotal=false;
     var total=0;
     var costFields=['bElecCost','bWaterCost','bGasCost','bOtherCost','bRent','bDeposit'];
     for(var i=0;i<costFields.length;i++)total+=Number($(costFields[i]).value)||0;
@@ -926,6 +932,7 @@ function saveBilling(){
       otherCost:Number($('bOtherCost').value)||0,
       rent:Number($('bRent').value)||0,depositChange:Number($('bDeposit').value)||0,
       totalAmount:Number($('billTotalAmount').value)||0,
+      totalIsManual:window._manualTotal===true,
       note:$('bNote').value.trim()};
     var idx=-1;
     for(var i=0;i<DB.bills.length;i++){if(DB.bills[i].id===data.id){idx=i;break}}
@@ -1487,7 +1494,7 @@ function buildMaintPages(year,records){
       var dateStr=(d.getFullYear()%100)+'\u5E74'+(d.getMonth()+1)+'\u6708'+d.getDate()+'\u65E5';
       rows+='<tr>'
         +'<td class="mp-date-cell">'+dateStr+'</td>'
-        +'<td class="mp-room-cell">'+(mr?mr.number:'\u516C\u5171/\u603B\u8868')+'</td>'
+        +'<td class="mp-room-cell">'+escHtml(mr?mr.number:'\u516C\u5171/\u603B\u8868')+'</td>'
         +'<td class="mp-desc-cell">'+escHtml(m.desc)+'</td>'
         +'<td class="mp-cost-cell">-'+fmt(m.cost)+'\u5143</td>'
         +'</tr>';
